@@ -47,11 +47,20 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 90
 
-      - name: Attach APK to GitHub Release
-        if: github.event_name == 'release'
+      - name: Create GitHub Release and attach APK
+        if: github.event_name == 'push'
+        id: create_release
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tag_name: v${{ github.run_number }}
+          name: LIFOLIO v${{ github.run_number }}
+          body: |
+            Auto-built release APK from push `${{ github.sha }}`.
+            Download `app-release.apk` from Assets below.
+            Signed with a debug certificate — suitable for sideloading/testing.
           files: build/app/outputs/flutter-apk/app-release.apk
-          name: LIFOLIO ${{ github.event.release.tag_name }}
-          tag_name: ${{ github.event.release.tag_name }}
           generate_release_notes: false
+          draft: false
+          prerelease: false
